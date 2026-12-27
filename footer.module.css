@@ -28,12 +28,6 @@
 	white-space: nowrap;
 	cursor: pointer;
 }
-.figure[data-health="low"] {
-	color: var(--semantic-color-text-warning);
-}
-.figure[data-health="limited"] {
-	color: var(--semantic-color-text-negative);
-}
 .figure:hover {
 	background: var(--semantic-color-background-fill-ghost-neutral-hover);
 }
@@ -49,43 +43,64 @@
 .detail {
 	display: grid;
 	gap: var(--semantic-dimension-space-gap-medium);
-	inline-size: min(22rem, 90vw);
+	inline-size: min(32rem, 94vw);
+	max-block-size: var(--available-height);
+	overflow-y: auto;
 	font: var(--semantic-typography-ui-secondary);
 }
-.first {
-	display: grid;
-	gap: var(--semantic-dimension-space-gap-small);
+.fleet {
+	inline-size: 100%;
+	table-layout: fixed;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
 }
-.name {
-	overflow-wrap: anywhere;
+.fleet th,
+.fleet td {
+	padding-block: var(--semantic-dimension-space-gap-x-small);
+	padding-inline: 0 var(--semantic-dimension-space-gap-medium);
+	font-weight: inherit;
+	text-align: start;
+	vertical-align: top;
 }
-.quiet {
+.fleet th:last-child,
+.fleet td:last-child {
+	padding-inline-end: 0;
+}
+.fleet thead th {
 	color: var(--semantic-color-text-secondary);
 }
-.others {
-	display: grid;
-	gap: var(--semantic-dimension-space-gap-x-small);
-	margin: 0;
-	padding-block-start: var(--semantic-dimension-space-gap-medium);
+.fleet thead th:first-child {
+	inline-size: 44%;
+}
+.together {
 	border-block-start: 1px solid var(--semantic-color-border-secondary);
 }
-.others > div {
-	display: flex;
-	justify-content: space-between;
-	gap: var(--semantic-dimension-space-gap-medium);
+.fleet .together th {
+	font-weight: bold;
 }
-.others dt {
-	min-inline-size: 0;
+.name {
+	display: block;
 	overflow: hidden;
-	color: var(--semantic-color-text-secondary);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
-.others dd {
-	flex: none;
-	margin: 0;
-	font-variant-numeric: tabular-nums;
+.health,
+.note {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+.used {
+	display: grid;
+	gap: 2px;
 }
 .all {
 	color: var(--semantic-color-text-link);
+}
+.figure[data-tone="warning"],
+.health[data-tone="warning"] {
+	color: var(--semantic-color-text-warning);
+}
+.figure[data-tone="negative"],
+.health[data-tone="negative"] {
+	color: var(--semantic-color-text-negative);
 }

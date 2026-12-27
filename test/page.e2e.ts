@@ -82,13 +82,16 @@ it("shows the limits in place of the cost below a session on one of the proxy's 
 	const { stand, page, browser, server, client, pi, pool, one } = await connected(t, [
 		credential("spent", { priority: 9, quota_blocked: true }),
 		credential("ann", { priority: 5 }),
+		credential("bob", { requires_sign_in: true }),
+		credential("team", { provider: "codex", id_token: { chatgpt_account_id: "account" } }),
 	]);
-	stand.told = (_name, url) =>
-		url.endsWith("/usage")
+	const hours = (count: number) => new Date(Date.now() + count * 3_600_000).toISOString();
+	stand.told = (name, url) =>
+		url.endsWith("/usage") && url.includes("anthropic")
 			? {
 					limits: [
-						{ kind: "session", percent: 8 },
-						{ kind: "weekly_all", percent: 13 },
+						{ kind: "session", percent: name === "ann" ? 8 : 40, resets_at: hours(2) },
+						{ kind: "weekly_all", percent: name === "ann" ? 13 : 100, resets_at: hours(60) },
 					],
 				}
 			: {};
@@ -126,10 +129,11 @@ it("shows the limits in place of the cost below a session on one of the proxy's 
 	const cost = `document.querySelector('[data-figure="cost"]')?.checkVisibility()`;
 	const figure = `document.querySelector("[data-cliproxy-figure]")`;
 	await page.open(await session(proxied, "opus"));
-	await browser.wait(`${figure}?.textContent === "Week 13%"`);
+	// Over both in use: the one at its week's limit has no session left either, and bob's sign-in is gone.
+	await browser.wait(`${figure}?.textContent === "Session 54% · Week 57%"`);
 	await browser.wait(`${cost} === false`);
 	await browser.click("[data-cliproxy-figure]");
-	await browser.wait(`document.querySelectorAll('[data-cliproxy-figure-detail] [role="meter"]').length === 2`);
+	await browser.wait(`document.querySelectorAll("[data-cliproxy-figure-account]").length === 4`);
 	if (process.env.PI_ROAM_SHOTS) await browser.settled("[data-cliproxy-figure-detail]");
 	if (process.env.PI_ROAM_SHOTS) await browser.screenshot(`${process.env.PI_ROAM_SHOTS}/composer.png`);
 	await page.open(await session(other, "faux-1"));

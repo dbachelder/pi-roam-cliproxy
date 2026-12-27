@@ -29,7 +29,7 @@ export const messages = cliproxyPlugin.messages({
 		claude: "Claude",
 		codex: "ChatGPT",
 		usable: (usable: number, all: number) => `${usable} of ${all} usable now`,
-		average: "Average over the usable ones",
+		average: "Average over all in use, those at a limit too",
 		// One subscription
 		signIn: "Sign in again",
 		held: "On hold",
@@ -69,10 +69,12 @@ export const messages = cliproxyPlugin.messages({
 		// Below the composer
 		figure: (limit: string, percent: number) => `${limit} ${percent}%`,
 		figureNone: "None usable",
-		figureName: (provider: string, figure: string) => `${provider} limits: ${figure}`,
-		figureTitle: (provider: string) => `${provider} limits`,
-		figureFirst: "First in line by priority. This conversation may still be on another.",
-		figureOthers: "Others",
+		figureName: (provider: string, figure: string) => `All ${provider} subscriptions: ${figure}`,
+		figureTitle: "Limits of all subscriptions",
+		subscription: "Subscription",
+		together: (provider: string, usable: number, all: number) => `${provider}, ${usable} of ${all} usable`,
+		percent: (percent: number) => `${percent}%`,
+		resetsIn: (time: string) => `resets in ${time}`,
 		openBoard: "All subscriptions",
 		// Signing in
 		signInTo: (provider: string) => `Sign in to ${provider}`,

@@ -1,3 +1,10 @@
+## [0.3.0]
+
+### Changed
+
+- Below a session's composer: the limits over all of the provider's subscriptions, and a press lists every subscription.
+- The average on the page counts subscriptions at a limit too, so it no longer drops when one is used up.
+
 ## [0.2.0]
 
 ### Added

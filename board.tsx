@@ -12,21 +12,21 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import styles from "./board.module.css";
-import { type Account, type Health, NEEDS_YOU, type PoolKind } from "./contract.ts";
-import { Limit, SIGN_IN_PROVIDERS, signsInHere, usedNow, useProviderName, WindowLimit } from "./limits.tsx";
+import { type Account, NEEDS_YOU, type PoolKind } from "./contract.ts";
+import {
+	isUsable,
+	KINDS,
+	Limit,
+	SIGN_IN_PROVIDERS,
+	signsInHere,
+	TONE,
+	usedTogether,
+	useProviderName,
+	WindowLimit,
+} from "./limits.tsx";
 import { messages } from "./messages.ts";
 import { type SignInAsked, SignInModal } from "./sign-in-modal.tsx";
 import { dayAt, lengthOf, timeAt, useAgo, useNow } from "./time.ts";
-
-const TONE: { readonly [Each in Health]: "neutral" | "positive" | "warning" | "negative" } = {
-	signIn: "negative",
-	held: "negative",
-	lapsed: "negative",
-	limited: "warning",
-	low: "warning",
-	ok: "positive",
-	off: "neutral",
-};
 
 const needsYou = ({ health }: Account) => NEEDS_YOU.includes(health);
 
@@ -195,12 +195,10 @@ function Provider({
 	readonly now: number;
 }) {
 	const { t } = useMessages(messages);
-	const usable = accounts.filter(({ health }) => health === "ok" || health === "low");
-	const averages = (["session", "weekly"] as const).flatMap((kind) => {
-		const used = usable.flatMap(({ windows }) =>
-			windows.filter((window) => window.kind === kind).map((window) => usedNow(window, now)),
-		);
-		return used.length === 0 ? [] : [{ kind, used: used.reduce((sum, each) => sum + each, 0) / used.length }];
+	const usable = accounts.filter(isUsable);
+	const averages = KINDS.flatMap((kind) => {
+		const used = usedTogether(accounts, kind, now);
+		return used === undefined ? [] : [{ kind, used }];
 	});
 	return (
 		<section className={styles.section} data-cliproxy-provider={provider}>

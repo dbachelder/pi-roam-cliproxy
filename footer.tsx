@@ -1,5 +1,6 @@
 // The row below a session's composer: where the session's model goes through the proxy, the cost, which a subscription
-// doesn't have, gives way to the limits. Anyone who may not see the subscriptions keeps the cost.
+// doesn't have, gives way to the limits of all subscriptions. Anyone who may not see the subscriptions keeps the cost.
+import { Meter } from "@earendil-works/elanor-react";
 import type { SessionId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
@@ -9,10 +10,20 @@ import type { ComposerFooterViewProps } from "@earendil-works/pi-roam/v1/web/tra
 import { isValidElement, type ReactNode } from "react";
 import { type Account, type Board, MODEL_PROVIDERS, NEEDS_YOU, type SignInProvider } from "./contract.ts";
 import styles from "./footer.module.css";
-import { SIGN_IN_PROVIDERS, usedNow, useProviderName, useWindowName, WindowLimit } from "./limits.tsx";
+import {
+	isUsable,
+	KINDS,
+	SIGN_IN_PROVIDERS,
+	TONE,
+	toneOf,
+	usedNow,
+	usedTogether,
+	useProviderName,
+	windowOf,
+} from "./limits.tsx";
 import { messages } from "./messages.ts";
 import { usePool } from "./pool.ts";
-import { useNow } from "./time.ts";
+import { lengthOf, useNow } from "./time.ts";
 
 type Where = { readonly session: SessionId; readonly conversation: ConversationKey };
 
@@ -43,7 +54,7 @@ function Figures({ session, conversation, figures }: Where & { readonly figures:
 	return (
 		<div className={styles.figures}>
 			{figures}
-			<LimitsFigure provider={provider} accounts={accounts} board={board} path={path} />
+			<LimitsFigure provider={provider} board={board} path={path} />
 		</div>
 	);
 }
@@ -58,16 +69,13 @@ function useProxied(where: Where): SignInProvider | undefined {
 	return SIGN_IN_PROVIDERS.find((each) => [row?.name, row?.providerName].includes(MODEL_PROVIDERS[each]));
 }
 
-const usable = ({ health }: Account) => health === "ok" || health === "low";
-
+/** What is used of all the subscriptions the model can draw on; pressed, every subscription there is. */
 function LimitsFigure({
 	provider,
-	accounts,
-	board,
+	board: { accounts },
 	path,
 }: {
 	readonly provider: SignInProvider;
-	readonly accounts: readonly Account[];
 	readonly board: Board;
 	readonly path: string | undefined;
 }) {
@@ -75,46 +83,49 @@ function LimitsFigure({
 	const now = useNow();
 	const popup = usePopup();
 	const name = useProviderName(provider);
-	const fullest = useFullest(now);
-	// The board has them in the proxy's order.
-	const first = accounts.find(usable);
-	const others = accounts.filter((account) => account !== first);
-	const waiting = board.accounts.filter(({ health }) => NEEDS_YOU.includes(health)).length;
-	const figure = first === undefined ? t("figureNone") : fullest(first);
+	const own = accounts.filter((account) => account.provider === provider);
+	const together = KINDS.flatMap((kind) => {
+		const used = usedTogether(own, kind, now);
+		return used === undefined ? [] : [{ kind, used }];
+	});
+	const none = !own.some(isUsable);
+	const said = together.map(({ kind, used }) => t("figure", t(kind), Math.round(used))).join(" · ");
+	const figure = none ? t("figureNone") : said || t("noLimits");
+	const waiting = accounts.filter(({ health }) => NEEDS_YOU.includes(health)).length;
 	return (
 		<Popover.Root popup={popup}>
 			<Popover.Trigger
 				aria-label={t("figureName", name, figure)}
 				className={styles.figure}
 				data-cliproxy-figure={provider}
-				data-health={first?.health ?? "limited"}
+				data-tone={none ? "negative" : toneOf(Math.max(0, ...together.map(({ used }) => used)))}
 			>
 				{figure}
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Positioner align="end" side="top" sideOffset={4}>
 					<Popover.Popup className={styles.detail} data-cliproxy-figure-detail="">
-						<Popover.Title>{t("figureTitle", name)}</Popover.Title>
-						{first !== undefined && (
-							<section className={styles.first}>
-								<strong className={styles.name}>{first.label}</strong>
-								<span className={styles.quiet}>{t("figureFirst")}</span>
-								{first.windows.map((window, index) => (
-									// Two limits may have the same name.
-									<WindowLimit key={`${index}-${window.kind}`} window={window} now={now} />
-								))}
-							</section>
-						)}
-						{others.length > 0 && (
-							<dl aria-label={t("figureOthers")} className={styles.others}>
-								{others.map((account) => (
-									<div key={account.name}>
-										<dt>{account.label}</dt>
-										<dd>{usable(account) ? fullest(account) : t(account.health)}</dd>
-									</div>
-								))}
-							</dl>
-						)}
+						<Popover.Title>{t("figureTitle")}</Popover.Title>
+						<table className={styles.fleet}>
+							<thead>
+								<tr>
+									<th scope="col">{t("subscription")}</th>
+									{KINDS.map((kind) => (
+										<th key={kind} scope="col">
+											{t(kind)}
+										</th>
+									))}
+								</tr>
+							</thead>
+							{[...new Set([provider, ...accounts.map((account) => account.provider)])].map((each) => (
+								<Fleet
+									key={each}
+									provider={each}
+									accounts={accounts.filter((account) => account.provider === each)}
+									now={now}
+								/>
+							))}
+						</table>
 						{path !== undefined && (
 							<a className={styles.all} href={path}>
 								{t("openBoard")}
@@ -128,14 +139,87 @@ function LimitsFigure({
 	);
 }
 
-/** Says a subscription's fullest limit over all models: the one that ends it first. */
-function useFullest(now: number): (account: Account) => string {
+/** One provider's subscriptions: all together, then each. */
+function Fleet({
+	provider,
+	accounts,
+	now,
+}: {
+	readonly provider: string;
+	readonly accounts: readonly Account[];
+	readonly now: number;
+}) {
 	const { t } = useMessages(messages);
-	const nameOf = useWindowName();
-	return ({ windows }) => {
-		const [fullest] = windows
-			.filter(({ kind }) => kind !== "scoped")
-			.sort((a, b) => usedNow(b, now) - usedNow(a, now));
-		return fullest === undefined ? t("noLimits") : t("figure", nameOf(fullest), Math.round(usedNow(fullest, now)));
-	};
+	const name = useProviderName(provider);
+	return (
+		<tbody>
+			<tr className={styles.together}>
+				<th scope="row">{t("together", name, accounts.filter(isUsable).length, accounts.length)}</th>
+				{KINDS.map((kind) => (
+					<Used key={kind} label={`${name}, ${t(kind)}`} used={usedTogether(accounts, kind, now)} />
+				))}
+			</tr>
+			{accounts.map((account) => (
+				<tr key={account.name} data-cliproxy-figure-account={account.name}>
+					<th scope="row">
+						<span className={styles.name} title={account.label}>
+							{account.label}
+						</span>
+						{account.health !== "ok" && (
+							<span className={styles.health} data-tone={TONE[account.health]}>
+								{t(account.health)}
+							</span>
+						)}
+					</th>
+					{KINDS.map((kind) => {
+						const window = windowOf(account, kind);
+						const { resetsAt } = window ?? {};
+						return (
+							<Used
+								key={kind}
+								label={`${account.label}, ${t(kind)}`}
+								used={window && usedNow(window, now)}
+								note={
+									resetsAt !== undefined && resetsAt > now
+										? t("resetsIn", lengthOf(resetsAt - now))
+										: undefined
+								}
+							/>
+						);
+					})}
+				</tr>
+			))}
+		</tbody>
+	);
+}
+
+function Used({
+	label,
+	used,
+	note,
+}: {
+	readonly label: string;
+	readonly used: number | undefined;
+	readonly note?: string | undefined;
+}) {
+	const { t } = useMessages(messages);
+	if (used === undefined) return <td>–</td>;
+	const shown = Math.round(used);
+	return (
+		<td>
+			<Meter.Root
+				aria-label={label}
+				className={styles.used}
+				getAriaValueText={() => t("used", shown)}
+				semantic={toneOf(used)}
+				value={Math.min(100, used)}
+			>
+				<span>{t("percent", shown)}</span>
+				<Meter.Track>
+					<Meter.Indicator />
+				</Meter.Track>
+				{note !== undefined && <span className={styles.note}>{note}</span>}
+			</Meter.Root>
+		</td>
+	);
 }
