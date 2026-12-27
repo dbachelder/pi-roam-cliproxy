@@ -1,12 +1,35 @@
 {
-	"name": "dbachelder-cliproxy",
+	"name": "@dbachelder/pi-roam-cliproxy",
 	"version": "0.3.1",
 	"description": "Sets up CLIProxyAPI as this Pi's model provider, and shows every subscription's quota and the ones that need you to sign in again.",
 	"keywords": [
-		"pi-roam-plugin"
+		"pi-roam",
+		"pi-roam-plugin",
+		"pi",
+		"cliproxyapi",
+		"claude",
+		"codex",
+		"quota"
 	],
+	"author": "Dan Bachelder",
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/dbachelder/pi-roam-cliproxy.git"
+	},
+	"homepage": "https://github.com/dbachelder/pi-roam-cliproxy#readme",
+	"bugs": "https://github.com/dbachelder/pi-roam-cliproxy/issues",
 	"type": "module",
+	"files": [
+		"*.ts",
+		"*.tsx",
+		"*.css",
+		"plugin.json",
+		"CHANGELOG.md"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
 	"exports": {
 		"./contract": "./contract.ts"
 	},

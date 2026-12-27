@@ -1,7 +1,22 @@
 # CLIProxy
 
-Shows how every subscription behind a [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) is doing, says which
-ones need you to sign in again, and sets the proxy up as this Pi's model provider.
+A [Pi Roam](https://pi.dev/roam) plugin that shows how every subscription behind a
+[CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) is doing, says which ones need you to sign in again, and sets
+the proxy up as this Pi's model provider.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dbachelder/pi-roam-cliproxy/main/screenshots/board-light.png">
+  <img alt="The CLIProxy page: two subscriptions that need a sign-in, and the limits of every other one" src="https://raw.githubusercontent.com/dbachelder/pi-roam-cliproxy/main/screenshots/board-dark.png" width="860">
+</picture>
+
+## Install
+
+```sh
+pi-roam plugin install git:github.com/dbachelder/pi-roam-cliproxy
+```
+
+Built against Pi Roam 1.12.0; it needs that or a newer 1.x. Then open **CLIProxy** from Home and connect your proxy in its
+Settings, or let Pi make one.
 
 ## What it shows
 
@@ -20,6 +35,11 @@ how much of the session and the week is used over all of that provider's subscri
 subscription of every provider with its limits and resets. The average counts each subscription the same, whatever its
 plan. One at a limit counts as a full session; ones that need you or are turned off aren't counted. The model's name
 goes without its provider there. Sessions on other models, and people who aren't Admins, keep the cost.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dbachelder/pi-roam-cliproxy/main/screenshots/composer-light.png">
+  <img alt="The limits below a session's composer, open on every subscription" src="https://raw.githubusercontent.com/dbachelder/pi-roam-cliproxy/main/screenshots/composer-dark.png" width="640">
+</picture>
 
 A subscription turned off by hand is shown as turned off, and doesn't ask for you.
 

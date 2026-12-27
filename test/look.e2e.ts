@@ -37,7 +37,7 @@ it("photographs the pool", async (t) => {
 			refresh_error: { message: "invalid_grant: Refresh token not found or invalid" },
 		}),
 		credential("review-4", { priority: 20, disabled: true, renewal_state: "disabled" }),
-		credential("roomie", { provider: "codex", success: 325, id_token: { chatgpt_account_id: "account" } }),
+		credential("team", { provider: "codex", success: 325, id_token: { chatgpt_account_id: "account" } }),
 	];
 	stand.told = (name, url) => {
 		const [session, week] = USED[name] ?? [0, 0];

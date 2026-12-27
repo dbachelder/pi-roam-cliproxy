@@ -94,7 +94,22 @@ it("shows the limits in place of the cost below a session on one of the proxy's 
 						{ kind: "weekly_all", percent: name === "ann" ? 13 : 100, resets_at: hours(60) },
 					],
 				}
-			: {};
+			: url.endsWith("/wham/usage")
+				? {
+						rate_limit: {
+							primary_window: {
+								used_percent: 17,
+								limit_window_seconds: 18_000,
+								reset_at: Date.parse(hours(3)) / 1000,
+							},
+							secondary_window: {
+								used_percent: 44,
+								limit_window_seconds: 604_800,
+								reset_at: Date.parse(hours(90)) / 1000,
+							},
+						},
+					}
+				: {};
 	const me = await owner(server, context);
 	const by = { kind: "person", person: me.person } as const;
 	const other = await testModelProvider(server, { workspace: pi, by: me }, context);
@@ -137,8 +152,15 @@ it("shows the limits in place of the cost below a session on one of the proxy's 
 	await browser.wait(`${label}?.checkVisibility() === false`);
 	await browser.click("[data-cliproxy-figure]");
 	await browser.wait(`document.querySelectorAll("[data-cliproxy-figure-account]").length === 4`);
-	if (process.env.PI_ROAM_SHOTS) await browser.settled("[data-cliproxy-figure-detail]");
-	if (process.env.PI_ROAM_SHOTS) await browser.screenshot(`${process.env.PI_ROAM_SHOTS}/composer.png`);
+	const shots = process.env.PI_ROAM_SHOTS;
+	if (shots !== undefined) {
+		await browser.settled("[data-cliproxy-figure-detail]");
+		await browser.screenshot(`${shots}/composer.png`);
+		await browser.colorScheme("dark");
+		// The composer's fill fades to its new colour.
+		await new Promise((resolve) => setTimeout(resolve, 700));
+		await browser.screenshot(`${shots}/composer-dark.png`);
+	}
 	await page.open(await session(other, "faux-1"));
 	await browser.wait(`${cost} === true`);
 	await browser.wait(`${label}?.checkVisibility() === true`);
