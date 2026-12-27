@@ -1,0 +1,7 @@
+.steps {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+.open {
+	justify-self: start;
+}
