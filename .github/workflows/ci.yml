@@ -1,7 +1,5 @@
 # Checks every pull request and push. A push to main whose version is not on npm yet is published and gets a GitHub
 # release. npm trusts this file by its name (trusted publishing), so there is no token: renaming it stops releases.
-# npm can only trust it for a package that exists: until a person has published a first version, this makes the GitHub
-# release alone.
 name: CI
 
 on:
@@ -52,17 +50,9 @@ jobs:
           package-manager-cache: false
       # Nothing is installed here: the package is its source, and this job may publish.
       - name: Publish to npm
-        id: npm
         run: |
           name=$(jq -r .name package.json)
           version=$(jq -r .version package.json)
-          package=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${name/\//%2f}")
-          if [ "$package" = 404 ]; then
-            echo "::warning::$name is not on npm yet: publish its first version by hand"
-            echo "source=git:github.com/$GITHUB_REPOSITORY" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          echo "source=npm:$name" >> "$GITHUB_OUTPUT"
           status=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${name/\//%2f}/$version")
           case "$status" in
             200) echo "$name $version is on npm already" ;;
@@ -73,8 +63,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          SOURCE: ${{ steps.npm.outputs.source }}
         run: |
+          name=$(jq -r .name package.json)
           version=$(jq -r .version package.json)
           if [ -n "$(gh release list --limit 200 --json tagName --jq ".[] | select(.tagName == \"v$version\") | .tagName")" ]; then
             echo "v$version is released already"
@@ -82,6 +72,6 @@ jobs:
           fi
           {
             awk -v head="## [$version]" '$0 == head { on = 1; next } /^## \[/ { on = 0 } on' CHANGELOG.md
-            printf '\n```sh\npi-roam plugin install %s\n```\n' "$SOURCE"
+            printf '\n```sh\npi-roam plugin install npm:%s\n```\n' "$name"
           } > "$RUNNER_TEMP/notes.md"
           gh release create "v$version" --target "$GITHUB_SHA" --title "$(jq -r .title plugin.json) $version" --notes-file "$RUNNER_TEMP/notes.md"

@@ -12,8 +12,10 @@ the proxy up as this Pi's model provider.
 ## Install
 
 ```sh
-pi-roam plugin install git:github.com/dbachelder/pi-roam-cliproxy
+pi-roam plugin install npm:@dbachelder/pi-roam-cliproxy
 ```
+
+Or from git: `pi-roam plugin install git:github.com/dbachelder/pi-roam-cliproxy`.
 
 Built against Pi Roam 1.12.0; it needs that or a newer 1.x. Then open **CLIProxy** from Home and connect your proxy in its
 Settings, or let Pi make one.
