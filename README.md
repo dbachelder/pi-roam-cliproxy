@@ -15,10 +15,16 @@ The page **CLIProxy** (Home has a tile for it, which counts the subscriptions th
   renews or ends, requests done and failed, and when its sign-in was last renewed.
 - **All of a provider's together**: how many are usable now, and the average used over those.
 
+**Below a session's composer**, where the session's model goes through the proxy, the limits take the cost's place: the
+fullest limit of the subscription that is first in line. A press shows its limits and the provider's other
+subscriptions. The proxy doesn't tell which one a conversation is on, so it may be another. Sessions on other models,
+and people who aren't Admins, keep the cost.
+
 A subscription turned off by hand is shown as turned off, and doesn't ask for you.
 
-While someone has the page or Home open, the proxy is asked every minute and the providers every 10 minutes. The refresh
-button asks everything at once. With nothing open, nothing is asked, so nothing alerts you either.
+While someone has the page, Home or a session on one of the proxy's models open, the proxy is asked every minute and
+the providers every 10 minutes. The refresh button asks everything at once. With none of them open, nothing is asked,
+so nothing alerts you either.
 
 ## Setting it up
 

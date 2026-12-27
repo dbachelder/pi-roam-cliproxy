@@ -1,6 +1,6 @@
 {
 	"name": "dbachelder-cliproxy",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Sets up CLIProxyAPI as this Pi's model provider, and shows every subscription's quota and the ones that need you to sign in again.",
 	"keywords": [
 		"pi-roam-plugin"

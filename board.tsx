@@ -1,5 +1,5 @@
 // The usage board: how much is left over all subscriptions, those that need a person, and every one with its limits.
-import { Button, Chip, EmptyState, Heading, IconButton, Meter, Skeleton } from "@earendil-works/elanor-react";
+import { Button, Chip, EmptyState, Heading, IconButton, Skeleton } from "@earendil-works/elanor-react";
 import {
 	AddIcon,
 	ErrorLine,
@@ -12,16 +12,11 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import styles from "./board.module.css";
-import { type Account, type Health, NEEDS_YOU, type PoolKind, type SignInProvider, type Window } from "./contract.ts";
+import { type Account, type Health, NEEDS_YOU, type PoolKind } from "./contract.ts";
+import { Limit, SIGN_IN_PROVIDERS, signsInHere, usedNow, useProviderName, WindowLimit } from "./limits.tsx";
 import { messages } from "./messages.ts";
 import { type SignInAsked, SignInModal } from "./sign-in-modal.tsx";
 import { dayAt, lengthOf, timeAt, useAgo, useNow } from "./time.ts";
-
-/** Used this far, a meter warns; this far, it is as good as full. */
-const WARN = 80;
-const FULL = 95;
-
-const SIGN_IN_PROVIDERS: readonly SignInProvider[] = ["claude", "codex"];
 
 const TONE: { readonly [Each in Health]: "neutral" | "positive" | "warning" | "negative" } = {
 	signIn: "negative",
@@ -34,8 +29,6 @@ const TONE: { readonly [Each in Health]: "neutral" | "positive" | "warning" | "n
 };
 
 const needsYou = ({ health }: Account) => NEEDS_YOU.includes(health);
-const signsInHere = (provider: string): provider is SignInProvider =>
-	(SIGN_IN_PROVIDERS as readonly string[]).includes(provider);
 
 export function BoardScreen({ held, thing, workspace }: ThingViewProps<typeof PoolKind, ["url", "board"]>) {
 	const { url, board } = held.data;
@@ -265,17 +258,8 @@ function Subscription({ account, now }: { readonly account: Account; readonly no
 			) : (
 				<div className={styles.limits}>
 					{windows.map((window, index) => (
-						<Limit
-							// Two limits may have the same name.
-							key={`${index}-${window.kind}`}
-							label={window.name ?? (window.kind === "scoped" ? t("other") : t(window.kind))}
-							used={usedNow(window, now)}
-							note={
-								window.resetsAt !== undefined && window.resetsAt > now
-									? t("resets", timeAt(window.resetsAt, now), lengthOf(window.resetsAt - now))
-									: t("notStarted")
-							}
-						/>
+						// Two limits may have the same name.
+						<WindowLimit key={`${index}-${window.kind}`} window={window} now={now} />
 					))}
 				</div>
 			)}
@@ -318,36 +302,4 @@ function Fact({ name, value }: { readonly name: string; readonly value: string }
 			<dd>{value}</dd>
 		</div>
 	);
-}
-
-function Limit({ label, used, note }: { readonly label: string; readonly used: number; readonly note?: string }) {
-	const { t } = useMessages(messages);
-	const shown = Math.round(used);
-	return (
-		<Meter.Root
-			className={styles.limit}
-			getAriaValueText={() => t("used", shown)}
-			semantic={used >= FULL ? "negative" : used >= WARN ? "warning" : "neutral"}
-			value={Math.min(100, used)}
-		>
-			<div className={styles.head}>
-				<Meter.Label>{label}</Meter.Label>
-				<span className={styles.percent}>{t("used", shown)}</span>
-			</div>
-			<Meter.Track>
-				<Meter.Indicator />
-			</Meter.Track>
-			{note !== undefined && <span className={styles.quiet}>{note}</span>}
-		</Meter.Root>
-	);
-}
-
-/** How much of a limit is used now: one that has reset since it was read is empty again. */
-function usedNow({ used, resetsAt }: Window, now: number): number {
-	return resetsAt !== undefined && resetsAt <= now ? 0 : used;
-}
-
-function useProviderName(provider: string): string {
-	const { t } = useMessages(messages);
-	return signsInHere(provider) ? t(provider) : provider;
 }

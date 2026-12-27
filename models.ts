@@ -3,7 +3,7 @@
 import { chmod, readFile, realpath, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { invalid } from "@earendil-works/pi-roam/v1";
-import type { Model, SignInProvider } from "./contract.ts";
+import { MODEL_PROVIDERS, type Model, type SignInProvider } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { ask, type ProxyAt } from "./proxy.ts";
 
@@ -11,8 +11,8 @@ import { ask, type ProxyAt } from "./proxy.ts";
 const ENTRIES: {
 	readonly [Each in SignInProvider]: { readonly name: string; readonly api: string; readonly path: string };
 } = {
-	claude: { name: "cliproxy-claude", api: "anthropic-messages", path: "" },
-	codex: { name: "cliproxy-gpt", api: "openai-responses", path: "/v1" },
+	claude: { name: MODEL_PROVIDERS.claude, api: "anthropic-messages", path: "" },
+	codex: { name: MODEL_PROVIDERS.codex, api: "openai-responses", path: "/v1" },
 };
 const PROVIDERS = Object.keys(ENTRIES) as readonly SignInProvider[];
 /** Beyond this a request costs a subscription far more of its limits. */

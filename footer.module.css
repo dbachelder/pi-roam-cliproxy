@@ -1,0 +1,91 @@
+.figures {
+	display: flex;
+	flex: none;
+	align-items: baseline;
+}
+/* The built-in figures come as one piece: the cost is taken out of it here. */
+.figures [data-figure="cost"] {
+	display: none;
+}
+
+/* The look of the built-in figures beside it. */
+.figure {
+	padding-block: calc(
+		var(--semantic-dimension-space-control-padding-block-small) -
+		var(--semantic-dimension-border-width-default)
+	);
+	padding-inline: calc(
+		var(--semantic-dimension-space-control-padding-inline-small) -
+		var(--semantic-dimension-border-width-default)
+	);
+	border: var(--semantic-dimension-border-width-default) solid transparent;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-fill-ghost-neutral);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	letter-spacing: var(--semantic-typography-ui-tertiary-letter-spacing);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.figure[data-health="low"] {
+	color: var(--semantic-color-text-warning);
+}
+.figure[data-health="limited"] {
+	color: var(--semantic-color-text-negative);
+}
+.figure:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+.figure:active,
+.figure[data-popup-open] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+.figure:focus-visible {
+	border-color: var(--semantic-color-focus-ring);
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+}
+
+.detail {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-medium);
+	inline-size: min(22rem, 90vw);
+	font: var(--semantic-typography-ui-secondary);
+}
+.first {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+.name {
+	overflow-wrap: anywhere;
+}
+.quiet {
+	color: var(--semantic-color-text-secondary);
+}
+.others {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	margin: 0;
+	padding-block-start: var(--semantic-dimension-space-gap-medium);
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+}
+.others > div {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+.others dt {
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.others dd {
+	flex: none;
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+.all {
+	color: var(--semantic-color-text-link);
+}

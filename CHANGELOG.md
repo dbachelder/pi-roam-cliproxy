@@ -1,3 +1,9 @@
+## [0.2.0]
+
+### Added
+
+- Below a session's composer, a subscription's limits in place of the cost, for models that go through the proxy.
+
 ## [0.1.0]
 
 ### Added

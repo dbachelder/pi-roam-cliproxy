@@ -70,6 +70,12 @@ export type Board = Static<typeof Board>;
 export const SignInProvider = oneOf("claude", "codex");
 export type SignInProvider = Static<typeof SignInProvider>;
 
+/** Their models' providers in this Pi, by their names in models.json. */
+export const MODEL_PROVIDERS: { readonly [Each in SignInProvider]: string } = {
+	claude: "cliproxy-claude",
+	codex: "cliproxy-gpt",
+};
+
 /** A model the proxy's subscriptions offer, and whether this Pi has it. */
 export const Model = obj({ id: str(), name: str(), provider: SignInProvider, on: bool() });
 export type Model = Static<typeof Model>;

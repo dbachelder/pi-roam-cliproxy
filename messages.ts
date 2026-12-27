@@ -66,6 +66,14 @@ export const messages = cliproxyPlugin.messages({
 		now: "just now",
 		ago: (time: string) => `${time} ago`,
 		never: "never",
+		// Below the composer
+		figure: (limit: string, percent: number) => `${limit} ${percent}%`,
+		figureNone: "None usable",
+		figureName: (provider: string, figure: string) => `${provider} limits: ${figure}`,
+		figureTitle: (provider: string) => `${provider} limits`,
+		figureFirst: "First in line by priority. This conversation may still be on another.",
+		figureOthers: "Others",
+		openBoard: "All subscriptions",
 		// Signing in
 		signInTo: (provider: string) => `Sign in to ${provider}`,
 		signInAs: (account: string) => `Sign in as ${account}. The proxy refuses any other account.`,
