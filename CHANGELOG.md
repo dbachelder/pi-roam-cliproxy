@@ -1,3 +1,10 @@
+## [0.3.1]
+
+### Changed
+
+- Below a session's composer: a model that goes through the proxy is named without its provider, and the limits are
+  shorter.
+
 ## [0.3.0]
 
 ### Changed

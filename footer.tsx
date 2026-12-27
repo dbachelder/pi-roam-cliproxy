@@ -1,5 +1,5 @@
 // The row below a session's composer: where the session's model goes through the proxy, the cost, which a subscription
-// doesn't have, gives way to the limits of all subscriptions. Anyone who may not see the subscriptions keeps the cost.
+// doesn't have, gives way to the limits of all subscriptions, and the model goes without its provider's name. Anyone who may not see the subscriptions keeps the cost.
 import { Meter } from "@earendil-works/elanor-react";
 import type { SessionId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
@@ -13,6 +13,7 @@ import styles from "./footer.module.css";
 import {
 	isUsable,
 	KINDS,
+	type Kind,
 	SIGN_IN_PROVIDERS,
 	TONE,
 	toneOf,
@@ -27,10 +28,27 @@ import { lengthOf, useNow } from "./time.ts";
 
 type Where = { readonly session: SessionId; readonly conversation: ConversationKey };
 
-export function LimitsFooter({ BuiltIn, ...row }: ComposerFooterViewProps) {
+export function LimitsFooter(row: ComposerFooterViewProps) {
 	const where = whereOf(row.figures);
-	const figures = where === undefined ? row.figures : <Figures {...where} figures={row.figures} />;
-	return <BuiltIn {...row} BuiltIn={BuiltIn} figures={figures} />;
+	const { BuiltIn } = row;
+	return where === undefined ? <BuiltIn {...row} /> : <Row {...where} row={row} />;
+}
+
+function Row({ session, conversation, row }: Where & { readonly row: ComposerFooterViewProps }) {
+	const { BuiltIn, pickers, figures } = row;
+	const provider = useProxied({ session, conversation });
+	return (
+		<BuiltIn
+			{...row}
+			pickers={
+				// Around the pickers whatever the model, so a change of model doesn't make them anew.
+				<div className={styles.pickers} data-cliproxy-proxied={provider}>
+					{pickers}
+				</div>
+			}
+			figures={<Figures provider={provider} figures={figures} />}
+		/>
+	);
 }
 
 /**
@@ -45,8 +63,13 @@ function whereOf(figures: ReactNode): Where | undefined {
 
 const CHOICE = ["model"] as const;
 
-function Figures({ session, conversation, figures }: Where & { readonly figures: ReactNode }) {
-	const provider = useProxied({ session, conversation });
+function Figures({
+	provider,
+	figures,
+}: {
+	readonly provider: SignInProvider | undefined;
+	readonly figures: ReactNode;
+}) {
 	const { held, path } = usePool(provider !== undefined);
 	const { url, board } = held.kind === "ready" ? held.held.data : { url: "", board: undefined };
 	const accounts = board?.accounts.filter((account) => account.provider === provider) ?? [];
@@ -69,6 +92,8 @@ function useProxied(where: Where): SignInProvider | undefined {
 	return SIGN_IN_PROVIDERS.find((each) => [row?.name, row?.providerName].includes(MODEL_PROVIDERS[each]));
 }
 
+const SHORT = { session: "sessionShort", weekly: "weeklyShort" } as const;
+
 /** What is used of all the subscriptions the model can draw on; pressed, every subscription there is. */
 function LimitsFigure({
 	provider,
@@ -89,18 +114,20 @@ function LimitsFigure({
 		return used === undefined ? [] : [{ kind, used }];
 	});
 	const none = !own.some(isUsable);
-	const said = together.map(({ kind, used }) => t("figure", t(kind), Math.round(used))).join(" · ");
-	const figure = none ? t("figureNone") : said || t("noLimits");
+	const say = (nameOf: (kind: Kind) => string) =>
+		none
+			? t("figureNone")
+			: together.map(({ kind, used }) => t("figure", nameOf(kind), Math.round(used))).join(" · ") || t("noLimits");
 	const waiting = accounts.filter(({ health }) => NEEDS_YOU.includes(health)).length;
 	return (
 		<Popover.Root popup={popup}>
 			<Popover.Trigger
-				aria-label={t("figureName", name, figure)}
+				aria-label={t("figureName", name, say(t))}
 				className={styles.figure}
 				data-cliproxy-figure={provider}
 				data-tone={none ? "negative" : toneOf(Math.max(0, ...together.map(({ used }) => used)))}
 			>
-				{figure}
+				{say((kind) => t(SHORT[kind]))}
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Positioner align="end" side="top" sideOffset={4}>
@@ -112,7 +139,7 @@ function LimitsFigure({
 									<th scope="col">{t("subscription")}</th>
 									{KINDS.map((kind) => (
 										<th key={kind} scope="col">
-											{t(kind)}
+											{t("window", t(kind), t(SHORT[kind]))}
 										</th>
 									))}
 								</tr>

@@ -15,11 +15,11 @@ The page **CLIProxy** (Home has a tile for it, which counts the subscriptions th
   renews or ends, requests done and failed, and when its sign-in was last renewed.
 - **All of a provider's together**: how many are usable now, and the average used over all in use.
 
-**Below a session's composer**, where the session's model goes through the proxy, the limits take the cost's place: how
-much of the session and the week is used over all of that provider's subscriptions together. A press lists every
+**Below a session's composer**, where the session's model goes through the proxy, the limits take the cost's place:
+how much of the session and the week is used over all of that provider's subscriptions together. A press lists every
 subscription of every provider with its limits and resets. The average counts each subscription the same, whatever its
-plan. One at a limit counts as a full session; ones that need you or are turned off aren't counted. Sessions on other
-models, and people who aren't Admins, keep the cost.
+plan. One at a limit counts as a full session; ones that need you or are turned off aren't counted. The model's name
+goes without its provider there. Sessions on other models, and people who aren't Admins, keep the cost.
 
 A subscription turned off by hand is shown as turned off, and doesn't ask for you.
 

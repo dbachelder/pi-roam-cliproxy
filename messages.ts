@@ -68,6 +68,9 @@ export const messages = cliproxyPlugin.messages({
 		never: "never",
 		// Below the composer
 		figure: (limit: string, percent: number) => `${limit} ${percent}%`,
+		sessionShort: "5h",
+		weeklyShort: "7d",
+		window: (name: string, short: string) => `${name} (${short})`,
 		figureNone: "None usable",
 		figureName: (provider: string, figure: string) => `All ${provider} subscriptions: ${figure}`,
 		figureTitle: "Limits of all subscriptions",

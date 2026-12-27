@@ -1,3 +1,17 @@
+.pickers {
+	display: contents;
+}
+/* What the built-in row does for a choice that is plain text, which is no longer its own child. */
+.pickers > [data-providers-picker="read"] {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* The provider in brackets after the model's name, which the picker always shows: the limits say it is the proxy. */
+.pickers[data-cliproxy-proxied] [data-providers-name] + span {
+	display: none;
+}
+
 .figures {
 	display: flex;
 	flex: none;
@@ -27,6 +41,12 @@
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 	cursor: pointer;
+}
+/* As the built-in figures in a narrow composer. */
+@container (inline-size <= 40rem) {
+	.figure {
+		padding-inline: calc(var(--semantic-dimension-space-gap-small) / 2);
+	}
 }
 .figure:hover {
 	background: var(--semantic-color-background-fill-ghost-neutral-hover);

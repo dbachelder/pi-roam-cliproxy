@@ -130,13 +130,17 @@ it("shows the limits in place of the cost below a session on one of the proxy's 
 	const figure = `document.querySelector("[data-cliproxy-figure]")`;
 	await page.open(await session(proxied, "opus"));
 	// Over both in use: the one at its week's limit has no session left either, and bob's sign-in is gone.
-	await browser.wait(`${figure}?.textContent === "Session 54% · Week 57%"`);
+	await browser.wait(`${figure}?.textContent === "5h 54% · 7d 57%"`);
 	await browser.wait(`${cost} === false`);
+	// The picker's name for the provider, in brackets after the model's.
+	const label = `[...document.querySelectorAll("[data-composer-footer] span")].find((each) => /^\\(.+\\)$/.test(each.textContent))`;
+	await browser.wait(`${label}?.checkVisibility() === false`);
 	await browser.click("[data-cliproxy-figure]");
 	await browser.wait(`document.querySelectorAll("[data-cliproxy-figure-account]").length === 4`);
 	if (process.env.PI_ROAM_SHOTS) await browser.settled("[data-cliproxy-figure-detail]");
 	if (process.env.PI_ROAM_SHOTS) await browser.screenshot(`${process.env.PI_ROAM_SHOTS}/composer.png`);
 	await page.open(await session(other, "faux-1"));
 	await browser.wait(`${cost} === true`);
+	await browser.wait(`${label}?.checkVisibility() === true`);
 	await browser.wait(`${figure} === null`);
 });
